@@ -27,3 +27,4 @@ services:
 
 volumes:
   tailscale-state:
+    name: ${USERNAME}-tailscale-state
