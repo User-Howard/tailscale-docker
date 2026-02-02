@@ -1,0 +1,29 @@
+services:
+  tailscale:
+    build:
+      context: .
+      args:
+        USERNAME: ${USERNAME}
+    container_name: ${USERNAME}-${HOSTNAME}
+    hostname: ${HOSTNAME}
+    # restart: unless-stopped
+    environment:
+      - TS_AUTHKEY=${TS_AUTHKEY}
+      - USERNAME=${USERNAME}
+      - HOSTNAME=${HOSTNAME}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ~/workspace:/home/${USERNAME}/workspace
+      - tailscale-state:/var/lib/tailscale
+    command:
+      - bash
+      - -c
+      - |
+        chown -R $$USERNAME:$$USERNAME /home/$$USERNAME/workspace
+        tailscaled --tun=userspace-networking --socks5-server=localhost:1055 &
+        sleep 2
+        tailscale up --auth-key=$$TS_AUTHKEY --ssh --hostname=$$HOSTNAME --accept-dns=false --reset
+        exec sleep infinity
+
+volumes:
+  tailscale-state:
